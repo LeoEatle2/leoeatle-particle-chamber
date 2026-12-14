@@ -46,7 +46,7 @@ const modes = {
   },
   orbit: {
     index: '06', title: 'ORBIT', kicker: '06 / GRAVITY ENGINE',
-    description: '主体慢速刚性旋转，Snare 驱动短促回摆，高频只作用于卫星与闪光。',
+    description: '主体慢速刚性旋转，Snare 驱动短促回摆；固定机械舱体与灯带响应低频。',
   },
 };
 let world;

@@ -46,8 +46,12 @@ export function createAtrium(scene, renderer, { reference = false } = {}) {
   box(scene, concrete, [0.65, 9, 18], [7.1, 4.5, 0]);
   box(scene, concrete, [14.8, 9, 0.55], [0, 4.5, -7.2]);
   box(scene, concrete, [15, 0.6, 18], [0, 9.2, 0]);
+  const frontColumns = [];
   for (const x of [-5.8, 5.8]) {
-    for (const z of [-5.6, 1.8]) box(scene, concrete, [0.85, 8.8, 0.85], [x, 4.4, z]);
+    for (const z of [-5.6, 1.8]) {
+      const column = box(scene, concrete, [0.85, 8.8, 0.85], [x, 4.4, z]);
+      if (z > 0) frontColumns.push(column);
+    }
   }
   for (const y of [1.4, 7.7]) box(scene, darkMetal, [14, 0.12, 0.16], [0, y, -6.85]);
 
@@ -149,6 +153,12 @@ export function createAtrium(scene, renderer, { reference = false } = {}) {
       key.intensity = 96 + energy * 35 + (audio.kick ?? 0) * 20;
       rim.intensity = 62 + energy * 45;
       ring.material.opacity = 0.38 + energy * 0.4;
+      const dedicatedStage = mode === 'orbit';
+      glass.visible = !dedicatedStage;
+      cage.visible = !dedicatedStage;
+      plinth.visible = !dedicatedStage;
+      ring.visible = !dedicatedStage;
+      for (const column of frontColumns) column.visible = !dedicatedStage;
       if (!reference) {
         const rimColors = {
           entity: 0x879cff,

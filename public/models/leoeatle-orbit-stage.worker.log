@@ -1,0 +1,7 @@
+upstream task_id: a695fd03-b854-41b7-82d5-c146f5e98e36
+download started: fetching generated media
+Saved generated 3D model to: /Users/machinepulse/Project/alice-ultra/.worktrees/leoeatle-particle-pages/public/models/leoeatle-orbit-stage.glb
+model mime_type: model/gltf-binary
+download started: fetching generated media
+Saved rendered preview image to: /Users/machinepulse/Project/alice-ultra/.worktrees/leoeatle-particle-pages/public/models/leoeatle-orbit-stage.preview.png
+Now display the preview image to the user by calling the readFile tool on that path. Reading the image to show it is the model's job, not this plugin's.

@@ -54,16 +54,6 @@ function messengerParts() {
   ];
 }
 
-function satelliteParts() {
-  return [
-    part(new THREE.BoxGeometry(0.46, 0.46, 0.46)),
-    part(new THREE.TorusGeometry(0.54, 0.035, 6, 28), [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 1], true),
-    part(new THREE.BoxGeometry(0.78, 0.055, 0.36), [-0.82, 0, 0]),
-    part(new THREE.BoxGeometry(0.78, 0.055, 0.36), [0.82, 0, 0]),
-    part(new THREE.CylinderGeometry(0.025, 0.025, 0.62, 6), [0, 0.5, 0], [0, 0, 0], [1, 1, 1], true),
-  ];
-}
-
 function orbitPlacement(index, count, radius, height) {
   const angle = index / count * TAU;
   return {
@@ -178,14 +168,6 @@ export function createCompanions(scene) {
         root.position.set(Math.cos(angle) * placement.radius, placement.height + Math.sin(time * 0.9 + placement.phase) * 0.42, Math.sin(angle) * placement.radius - 1);
         root.rotation.set(0, -angle - Math.PI / 2, Math.sin(time * 1.8 + placement.phase) * 0.18);
         root.scale.multiplyScalar(0.78 + audio.snare * 0.08);
-      }),
-    orbit: createSet(scene, 'orbit', 0x68ffd1, satelliteParts(),
-      Array.from({ length: 8 }, (_, i) => orbitPlacement(i, 8, 5.15, 2.2 + (i % 4) * 0.7)),
-      (root, placement, time, audio, index) => {
-        const angle = placement.phase + time * (0.13 + audio.high * 0.08) * (index % 2 ? 1 : -1);
-        root.position.set(Math.cos(angle) * placement.radius, placement.height + Math.sin(time + placement.phase) * 0.28, Math.sin(angle) * placement.radius - 0.6);
-        root.rotation.set(time * 0.28 + placement.phase, -angle, time * 0.18);
-        root.scale.multiplyScalar(0.72 + audio.bass * 0.06);
       }),
   };
 
