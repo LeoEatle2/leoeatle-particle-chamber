@@ -6,8 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createParticleFigure } from './particle-figure.js';
 import { createAtrium } from './atrium.js';
 import { createAtmosphere } from './atmosphere.js';
-import { createCompanions } from './companions.js';
-import { createOrbitStage } from './stage.js';
+import { createStages } from './stage.js';
 
 const idleAudio = { bass: 0.08, high: 0.025, kick: 0, snare: 0 };
 
@@ -40,15 +39,13 @@ export async function createWorld({ container, reference = false, getAudio = () 
 
   const atrium = createAtrium(scene, renderer, { reference });
   const atmosphere = createAtmosphere(scene);
-  const companions = reference ? null : createCompanions(scene);
-  const stagePromise = reference ? null : createOrbitStage(scene);
-  onProgress?.(0.05, '构筑混凝土中庭与反应堆舱体');
+  const stage = reference ? null : createStages(scene);
+  onProgress?.(0.05, '构筑混凝土中庭与固定场景');
   const figure = await createParticleFigure({
     count: innerWidth < 700 ? 52000 : 72000,
     reference,
     onProgress,
   });
-  const stage = stagePromise ? await stagePromise : null;
   if (reference) figure.points.position.x = -1.35;
   scene.add(figure.points);
 
@@ -76,7 +73,6 @@ export async function createWorld({ container, reference = false, getAudio = () 
     figure.update(elapsed, audio, paused ? 0 : dt);
     atrium.update(elapsed, audio, mode);
     atmosphere.update(elapsed, paused ? 0 : dt);
-    companions?.update(elapsed, audio, mode, dt);
     stage?.update(elapsed, audio, mode, dt);
     composer.render();
     fpsFrames += 1;
@@ -128,6 +124,7 @@ export async function createWorld({ container, reference = false, getAudio = () 
       mode = nextMode;
       figure.setMode(nextMode);
       figure.setPalette(nextMode);
+      stage?.setMode(nextMode);
     },
     getMetrics: () => window.__VJ_METRICS__,
     renderer,

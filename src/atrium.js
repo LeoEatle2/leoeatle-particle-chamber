@@ -153,7 +153,7 @@ export function createAtrium(scene, renderer, { reference = false } = {}) {
       key.intensity = 96 + energy * 35 + (audio.kick ?? 0) * 20;
       rim.intensity = 62 + energy * 45;
       ring.material.opacity = 0.38 + energy * 0.4;
-      const dedicatedStage = mode === 'orbit';
+      const dedicatedStage = !reference;
       glass.visible = !dedicatedStage;
       cage.visible = !dedicatedStage;
       plinth.visible = !dedicatedStage;

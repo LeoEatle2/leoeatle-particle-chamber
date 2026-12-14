@@ -26,27 +26,27 @@ window.__VJ_AUDIO__ = audio.values;
 const modes = {
   entity: {
     index: '01', title: 'ENTITY', kicker: '01 / FORM & FREQUENCY',
-    description: '低频让躯壳呼吸，重拍使粒子短暂脱离表面。',
+    description: '远景维护舱以低密度粒子轮廓呈现，低频驱动主体躯壳呼吸与粒子爆散。',
   },
   vortex: {
     index: '02', title: 'VORTEX', kicker: '02 / CONTROLLED CHAOS',
-    description: '机器人解体为环绕轨道，军鼓推动粒子向外爆散。',
+    description: '远景加速环化作微亮粒子轮廓，军鼓推动主体涡流向外爆散。',
   },
   wordmark: {
     index: '03', title: 'WORDMARK', kicker: '03 / SIGNAL INTO SIGN',
-    description: '粒子错峰重组成 LEOEATLE，高频切割字形边缘。',
+    description: '粒子字标置于远景 DJ 舞台轮廓前，Snare 与高频切割字形边缘。',
   },
   skull: {
     index: '04', title: 'SKULL', kicker: '04 / BASS RITUAL',
-    description: '机械骷髅随低频呼吸，Kick 咬合下颌，方尖碑同步浮起。',
+    description: '远景祭坛门拱以微光粒子衬托机械骷髅，低频呼吸，Kick 咬合下颌。',
   },
   seraph: {
     index: '05', title: 'SERAPH', kicker: '05 / WINGS OF SIGNAL',
-    description: '机械神像展开粒子双翼，Snare 驱动翼展与小型翼使。',
+    description: '远景翼形神殿以疏朗粒子呼应主体，Snare 驱动机械神像翼展。',
   },
   orbit: {
     index: '06', title: 'ORBIT', kicker: '06 / GRAVITY ENGINE',
-    description: '主体慢速刚性旋转，Snare 驱动短促回摆；固定机械舱体与灯带响应低频。',
+    description: '主体慢速刚性旋转，Snare 驱动短促回摆；远景机械舱体仅保留微弱粒子轮廓。',
   },
 };
 let world;
