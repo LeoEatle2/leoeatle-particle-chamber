@@ -257,8 +257,6 @@ const vertexShader = /* glsl */`
     vec3 orbit = aOrbit;
     float orbitRadius = length(aOrbit.xz);
     float ring = smoothstep(0.8, 1.8, orbitRadius);
-    float orbitTurn = uTime * 0.08 - uHigh * 0.32;
-    orbit.xz = rot(orbitTurn * ring) * orbit.xz;
     orbit += normalize(aOrbit + vec3(0.001)) * (uBass * 0.12 + uKick * 0.16);
     orbit.y += sin(uTime * 2.0 + aSeed * 12.0) * ring * 0.035;
 
@@ -401,9 +399,9 @@ export async function createParticleFigure({ count = 70000, reference = false, o
       uniforms.uSnare.value = audio.snare ?? 0;
       const desiredRotation = (weights.z + extraWeights.y > 0.5
         ? 0.34
-        : time * (0.055 + weights.y * 0.12 + extraWeights.z * 0.1))
+        : time * (0.055 + weights.y * 0.12 + extraWeights.z * 0.025))
         + extraWeights.y * 1.23
-        + extraWeights.z * Math.PI / 2;
+        + extraWeights.z * (Math.PI / 2 - uniforms.uSnare.value * 0.22);
       rotation += (desiredRotation - rotation) * (1 - Math.exp(-dt * 2.8));
       points.rotation.y = rotation;
     },
