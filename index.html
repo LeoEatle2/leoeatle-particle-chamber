@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1013">
+  <meta name="description" content="LEOEATLE 音频驱动粒子舱：机器人、漩涡、粒子字、机械骷髅、翼装神像与轨道反应堆六种实时 VJ 模式。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d1013'/%3E%3Ctext x='5' y='22' fill='%23ecf0f1' font-size='15'%3ELE%3C/text%3E%3C/svg%3E">
+  <title>LEOEATLE — Particle Chamber</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body class="vj-page">
+  <div id="scene" class="scene" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="topbar interface">
+    <a class="brand" href="./index.html" aria-label="LEOEATLE 首页">
+      <span class="brand-mark">LE</span>
+      <span>LEOEATLE<small>AUDIO REACTIVE SYSTEM</small></span>
+    </a>
+    <div class="system-status"><i></i><span id="input-status">IDLE · AMBIENT MOTION</span></div>
+    <a class="text-link" href="./reference.html">REFERENCE <span>↗</span></a>
+  </header>
+
+  <main class="interface">
+    <section class="scene-heading" aria-label="场景标题">
+      <p class="eyebrow">REALTIME AVATAR / 001</p>
+      <h1>PARTICLE<br>CHAMBER</h1>
+      <p class="scene-intro">声音不只被听见，<br>也可以拥有形状。</p>
+    </section>
+
+    <nav class="mode-switch" aria-label="视觉模式">
+      <button class="mode-button active" data-mode="entity" aria-pressed="true">
+        <span class="mode-number">01</span><span>ENTITY</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="vortex" aria-pressed="false">
+        <span class="mode-number">02</span><span>VORTEX</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="wordmark" aria-pressed="false">
+        <span class="mode-number">03</span><span>WORDMARK</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="skull" aria-pressed="false">
+        <span class="mode-number">04</span><span>SKULL</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="seraph" aria-pressed="false">
+        <span class="mode-number">05</span><span>SERAPH</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="orbit" aria-pressed="false">
+        <span class="mode-number">06</span><span>ORBIT</span><i></i>
+      </button>
+    </nav>
+
+    <section class="mode-caption" aria-live="polite">
+      <p id="mode-kicker">01 / FORM & FREQUENCY</p>
+      <h2 id="mode-title">ENTITY</h2>
+      <p id="mode-description">低频让躯壳呼吸，重拍使粒子短暂脱离表面。</p>
+    </section>
+
+    <div class="axis-label" aria-hidden="true"><span>Y</span><i></i><span>LIVE PARTICLE FIELD</span></div>
+  </main>
+
+  <section class="control-dock interface" aria-label="音频控制台">
+    <button id="play-button" class="play-button" aria-label="播放演示音轨" title="播放／暂停">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+    </button>
+    <div class="track-info">
+      <span class="dock-label">NOW ANALYZING</span>
+      <strong id="track-name">AMBIENT IDLE</strong>
+      <span id="bpm-readout">— BPM</span>
+    </div>
+    <div class="spectrum-wrap">
+      <canvas id="spectrum" width="360" height="52" aria-label="实时音频频谱"></canvas>
+      <div class="spectrum-scale"><span>20 HZ</span><span>1 KHZ</span><span>12 KHZ</span></div>
+    </div>
+    <div class="source-controls">
+      <button id="file-button" class="source-button">LOCAL AUDIO <span>↥</span></button>
+      <button id="mic-button" class="source-button">MICROPHONE <span>◎</span></button>
+      <input id="audio-file" type="file" accept="audio/*" hidden>
+    </div>
+    <label class="sensitivity-control">
+      <span>SENSITIVITY <output id="sensitivity-value">100%</output></span>
+      <input id="sensitivity" type="range" min="50" max="200" value="100" aria-label="音频灵敏度">
+    </label>
+    <div class="keyboard-hint"><kbd>H</kbd><span>HIDE UI</span></div>
+  </section>
+
+  <div id="loading" class="loading-screen">
+    <div class="loading-core"><span class="loading-logo">LE</span><i></i></div>
+    <p>ASSEMBLING PARTICLE FIELD</p>
+    <div class="loading-track"><span id="loading-bar"></span></div>
+    <div class="loading-meta"><span id="loading-label">构筑混凝土中庭</span><span id="loading-percent">05%</span></div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
