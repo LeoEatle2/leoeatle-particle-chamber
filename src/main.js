@@ -46,7 +46,7 @@ const modes = {
   },
   orbit: {
     index: '06', title: 'ORBIT', kicker: '06 / GRAVITY ENGINE',
-    description: '多层轨道环绕反应堆，高频加速卫星与中央环体。',
+    description: '多层轨道环绕反应堆，高频驱动卫星，中央环体随节奏轻微回转。',
   },
 };
 let world;

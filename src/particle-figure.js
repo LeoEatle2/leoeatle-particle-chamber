@@ -257,7 +257,8 @@ const vertexShader = /* glsl */`
     vec3 orbit = aOrbit;
     float orbitRadius = length(aOrbit.xz);
     float ring = smoothstep(0.8, 1.8, orbitRadius);
-    orbit.xz = rot(uTime * ring * (0.08 + uHigh * 0.18)) * orbit.xz;
+    float orbitTurn = uTime * 0.08 - uHigh * 0.32;
+    orbit.xz = rot(orbitTurn * ring) * orbit.xz;
     orbit += normalize(aOrbit + vec3(0.001)) * (uBass * 0.12 + uKick * 0.16);
     orbit.y += sin(uTime * 2.0 + aSeed * 12.0) * ring * 0.035;
 
