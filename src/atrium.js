@@ -33,66 +33,70 @@ function box(scene, material, size, position) {
 }
 
 export function createAtrium(scene, renderer, { reference = false } = {}) {
-  const texture = concreteTexture();
-  const concrete = new THREE.MeshStandardMaterial({
-    color: 0x3c4145,
-    map: texture,
-    roughness: 0.93,
-    metalness: 0.06,
-  });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x151a1e, roughness: 0.4, metalness: 0.82 });
+  let glass;
+  let cage;
+  let plinth;
+  let ring;
+  let ledMaterial;
 
-  box(scene, concrete, [0.65, 9, 18], [-7.1, 4.5, 0]);
-  box(scene, concrete, [0.65, 9, 18], [7.1, 4.5, 0]);
-  box(scene, concrete, [14.8, 9, 0.55], [0, 4.5, -7.2]);
-  box(scene, concrete, [15, 0.6, 18], [0, 9.2, 0]);
-  const frontColumns = [];
-  for (const x of [-5.8, 5.8]) {
-    for (const z of [-5.6, 1.8]) {
-      const column = box(scene, concrete, [0.85, 8.8, 0.85], [x, 4.4, z]);
-      if (z > 0) frontColumns.push(column);
+  if (reference) {
+    const texture = concreteTexture();
+    const concrete = new THREE.MeshStandardMaterial({
+      color: 0x3c4145,
+      map: texture,
+      roughness: 0.93,
+      metalness: 0.06,
+    });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x151a1e, roughness: 0.4, metalness: 0.82 });
+
+    box(scene, concrete, [0.65, 9, 18], [-7.1, 4.5, 0]);
+    box(scene, concrete, [0.65, 9, 18], [7.1, 4.5, 0]);
+    box(scene, concrete, [14.8, 9, 0.55], [0, 4.5, -7.2]);
+    box(scene, concrete, [15, 0.6, 18], [0, 9.2, 0]);
+    for (const x of [-5.8, 5.8]) {
+      for (const z of [-5.6, 1.8]) box(scene, concrete, [0.85, 8.8, 0.85], [x, 4.4, z]);
     }
-  }
-  for (const y of [1.4, 7.7]) box(scene, darkMetal, [14, 0.12, 0.16], [0, y, -6.85]);
+    for (const y of [1.4, 7.7]) box(scene, darkMetal, [14, 0.12, 0.16], [0, y, -6.85]);
 
-  const glassMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x8ea5af,
-    transparent: true,
-    opacity: 0.055,
-    roughness: 0.12,
-    metalness: 0.1,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(7.5, 7.4, 5.4), glassMaterial);
-  glass.position.set(0, 3.75, 0);
-  scene.add(glass);
-  const cage = new THREE.LineSegments(
-    new THREE.EdgesGeometry(glass.geometry),
-    new THREE.LineBasicMaterial({ color: 0x94a3aa, transparent: true, opacity: 0.2 }),
-  );
-  cage.position.copy(glass.position);
-  scene.add(cage);
+    const glassMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x8ea5af,
+      transparent: true,
+      opacity: 0.055,
+      roughness: 0.12,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    glass = new THREE.Mesh(new THREE.BoxGeometry(7.5, 7.4, 5.4), glassMaterial);
+    glass.position.set(0, 3.75, 0);
+    scene.add(glass);
+    cage = new THREE.LineSegments(
+      new THREE.EdgesGeometry(glass.geometry),
+      new THREE.LineBasicMaterial({ color: 0x94a3aa, transparent: true, opacity: 0.2 }),
+    );
+    cage.position.copy(glass.position);
+    scene.add(cage);
 
-  const ledMaterial = new THREE.MeshBasicMaterial({ color: 0xd6e8f2, toneMapped: false });
-  const ledGeometry = new THREE.BoxGeometry(0.085, 0.045, 0.72);
-  const columns = 13;
-  const rows = 9;
-  const leds = new THREE.InstancedMesh(ledGeometry, ledMaterial, columns * rows);
-  const transform = new THREE.Object3D();
-  const random = seededRandom(419);
-  let index = 0;
-  for (let x = 0; x < columns; x += 1) {
-    for (let z = 0; z < rows; z += 1) {
-      transform.position.set((x - 6) * 0.72, 8.86, (z - 4) * 0.88 - 0.5);
-      transform.scale.set(1, 1, 0.5 + random() * 0.5);
-      transform.updateMatrix();
-      leds.setMatrixAt(index, transform.matrix);
-      leds.setColorAt(index, new THREE.Color().setScalar(0.34 + random() * 0.66));
-      index += 1;
+    ledMaterial = new THREE.MeshBasicMaterial({ color: 0xd6e8f2, toneMapped: false });
+    const ledGeometry = new THREE.BoxGeometry(0.085, 0.045, 0.72);
+    const columns = 13;
+    const rows = 9;
+    const leds = new THREE.InstancedMesh(ledGeometry, ledMaterial, columns * rows);
+    const transform = new THREE.Object3D();
+    const random = seededRandom(419);
+    let index = 0;
+    for (let x = 0; x < columns; x += 1) {
+      for (let z = 0; z < rows; z += 1) {
+        transform.position.set((x - 6) * 0.72, 8.86, (z - 4) * 0.88 - 0.5);
+        transform.scale.set(1, 1, 0.5 + random() * 0.5);
+        transform.updateMatrix();
+        leds.setMatrixAt(index, transform.matrix);
+        leds.setColorAt(index, new THREE.Color().setScalar(0.34 + random() * 0.66));
+        index += 1;
+      }
     }
+    scene.add(leds);
   }
-  scene.add(leds);
 
   const hemisphere = new THREE.HemisphereLight(0xa9c5d8, 0x141516, 1.05);
   scene.add(hemisphere);
@@ -131,34 +135,30 @@ export function createAtrium(scene, renderer, { reference = false } = {}) {
   floorVeil.receiveShadow = true;
   scene.add(floorVeil);
 
-  const plinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.55, 3.7, 0.12, 80),
-    new THREE.MeshStandardMaterial({ color: 0x181d20, metalness: 0.8, roughness: 0.26 }),
-  );
-  plinth.position.y = 0.045;
-  scene.add(plinth);
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(3.62, 0.012, 4, 100),
-    new THREE.MeshBasicMaterial({ color: reference ? 0xb9d1d8 : 0x849fff, transparent: true, opacity: 0.62 }),
-  );
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.12;
-  scene.add(ring);
+  if (reference) {
+    plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.55, 3.7, 0.12, 80),
+      new THREE.MeshStandardMaterial({ color: 0x181d20, metalness: 0.8, roughness: 0.26 }),
+    );
+    plinth.position.y = 0.045;
+    scene.add(plinth);
+    ring = new THREE.Mesh(
+      new THREE.TorusGeometry(3.62, 0.012, 4, 100),
+      new THREE.MeshBasicMaterial({ color: 0xb9d1d8, transparent: true, opacity: 0.62 }),
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.12;
+    scene.add(ring);
+  }
 
   return {
     reflector,
     update(time, audio, mode) {
       const energy = audio.bass ?? 0.08;
-      ledMaterial.color.setRGB(0.63 + energy * 0.28, 0.72 + energy * 0.22, 0.77 + energy * 0.22);
+      if (ledMaterial) ledMaterial.color.setRGB(0.63 + energy * 0.28, 0.72 + energy * 0.22, 0.77 + energy * 0.22);
       key.intensity = 96 + energy * 35 + (audio.kick ?? 0) * 20;
       rim.intensity = 62 + energy * 45;
-      ring.material.opacity = 0.38 + energy * 0.4;
-      const dedicatedStage = !reference;
-      glass.visible = !dedicatedStage;
-      cage.visible = !dedicatedStage;
-      plinth.visible = !dedicatedStage;
-      ring.visible = !dedicatedStage;
-      for (const column of frontColumns) column.visible = !dedicatedStage;
+      if (ring) ring.material.opacity = 0.38 + energy * 0.4;
       if (!reference) {
         const rimColors = {
           entity: 0x879cff,

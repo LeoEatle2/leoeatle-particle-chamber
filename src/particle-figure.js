@@ -14,7 +14,7 @@ export function seededRandom(seed = 481516) {
   };
 }
 
-function triangleAreas(geometry) {
+export function triangleAreas(geometry) {
   const position = geometry.attributes.position;
   const index = geometry.index;
   const a = new THREE.Vector3();
