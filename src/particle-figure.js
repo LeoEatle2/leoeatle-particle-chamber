@@ -207,6 +207,7 @@ const vertexShader = /* glsl */`
   uniform float uPixelRatio;
   uniform vec3 uWeights;
   uniform vec3 uExtraWeights;
+  uniform vec4 uExpansionWeights;
   varying vec3 vNormal;
   varying float vSeed;
   varying float vLight;
@@ -220,6 +221,53 @@ const vertexShader = /* glsl */`
   float stagger(float weight, float seed) {
     float value = clamp(weight * 1.55 - seed * 0.55, 0.0, 1.0);
     return value * value * (3.0 - 2.0 * value);
+  }
+  void crownShape(out vec3 p, out vec3 n) {
+    float angle = hash(position.x * 17.13 + position.z * 8.71) * 6.2831853;
+    float level = hash(position.y * 11.73 + position.x * 4.17);
+    float grain = hash(position.z * 23.17 + position.y * 7.31);
+    float spike = pow(max(0.0, cos(angle * 6.0)), 14.0);
+    float radius = 1.85 + level * 0.48 + (grain - 0.5) * 0.14 + uBass * 0.12;
+    float height = 1.65 + level * 1.15 + spike * (1.2 + level * 1.55 + uKick * 0.35);
+    p = vec3(cos(angle) * radius, height, sin(angle) * radius * 0.72);
+    n = normalize(vec3(cos(angle), 0.22 + spike * 0.4, sin(angle)));
+  }
+  void bloomShape(out vec3 p, out vec3 n) {
+    float petal = floor(hash(position.x * 13.7 + position.z * 5.3) * 12.0);
+    float along = hash(position.y * 15.1 + position.x * 3.7);
+    float across = (hash(position.z * 19.7 + position.y * 2.9) - 0.5) * 2.0;
+    float angle = petal / 12.0 * 6.2831853;
+    float width = sin(along * 3.1415926) * 0.82;
+    float radial = (0.55 + along * 3.15) * (0.9 + uBass * 0.18);
+    float side = across * width;
+    p = vec3(cos(angle) * radial - sin(angle) * side,
+      3.25 + sin(angle) * radial + cos(angle) * side,
+      sin(along * 3.1415926) * 0.72 + abs(across) * 0.12 + uKick * along * 0.4);
+    n = normalize(vec3(cos(angle) * across * 0.3, sin(angle) * across * 0.3, 1.0));
+  }
+  void monolithShape(out vec3 p, out vec3 n) {
+    float face = floor(hash(position.x * 18.1 + position.z * 3.9) * 4.0);
+    float slab = floor(hash(position.y * 7.9 + position.x * 5.1) * 7.0);
+    float u = hash(position.z * 14.3 + position.y * 4.7) - 0.5;
+    float v = hash(position.x * 22.3 + position.z * 6.7);
+    float width = 2.15 + sin(slab * 2.1) * 0.16;
+    float depth = 1.12 + cos(slab * 1.7) * 0.1;
+    p = vec3((slab - 3.0) * 0.065, 0.38 + slab * 0.86 + v * 0.74, 0.0);
+    if (face < 1.0) { p.x += width; p.z = u * depth * 2.0; n = vec3(1.0, 0.0, 0.0); }
+    else if (face < 2.0) { p.x -= width; p.z = u * depth * 2.0; n = vec3(-1.0, 0.0, 0.0); }
+    else if (face < 3.0) { p.x += u * width * 2.0; p.z = depth; n = vec3(0.0, 0.0, 1.0); }
+    else { p.x += u * width * 2.0; p.z = -depth; n = vec3(0.0, 0.0, -1.0); }
+    p += n * (uBass * 0.055 + uKick * 0.08);
+  }
+  void eclipseShape(out vec3 p, out vec3 n) {
+    float angle = hash(position.x * 16.9 + position.z * 4.3) * 6.2831853;
+    float radial = hash(position.y * 12.7 + position.x * 6.1);
+    float depth = hash(position.z * 21.1 + position.y * 3.3) - 0.5;
+    float corona = sin(angle * 13.0 + uTime * 0.7) * 0.045 * uHigh;
+    float radius = 2.05 + pow(radial, 2.4) * 1.45 + corona + uBass * 0.1;
+    p = vec3(cos(angle) * radius, 3.35 + sin(angle) * radius,
+      depth * (0.16 + radial * 0.4) + sin(angle * 5.0) * 0.06);
+    n = normalize(vec3(cos(angle) * radial * 0.28, sin(angle) * radial * 0.28, 1.0));
   }
 
   void main() {
@@ -260,15 +308,27 @@ const vertexShader = /* glsl */`
     orbit += normalize(aOrbit + vec3(0.001)) * (uBass * 0.12 + uKick * 0.16);
     orbit.y += sin(uTime * 2.0 + aSeed * 12.0) * ring * 0.035;
 
+    vec3 crown, crownNormal, bloom, bloomNormal, monolith, monolithNormal, eclipse, eclipseNormal;
+    crownShape(crown, crownNormal);
+    bloomShape(bloom, bloomNormal);
+    monolithShape(monolith, monolithNormal);
+    eclipseShape(eclipse, eclipseNormal);
+
     float wEntity = max(uWeights.x, 0.000001);
     float wVortex = smoothstep(0.0, 0.85, uWeights.y * 1.25 - aSeed * 0.22);
     float wWord = stagger(uWeights.z, aSeed);
     float wSkull = stagger(uExtraWeights.x, aSeed);
     float wSeraph = stagger(uExtraWeights.y, aSeed);
     float wOrbit = stagger(uExtraWeights.z, aSeed);
-    float total = wEntity + wVortex + wWord + wSkull + wSeraph + wOrbit;
-    vec3 formed = (entity * wEntity + vortex * wVortex + word * wWord + skull * wSkull + seraph * wSeraph + orbit * wOrbit) / total;
-    vec3 formedNormal = (aNormal * (wEntity + wVortex) + aTextNormal * wWord + aSkullNormal * wSkull + aSeraphNormal * wSeraph + aOrbitNormal * wOrbit) / total;
+    float wCrown = stagger(uExpansionWeights.x, aSeed);
+    float wBloom = stagger(uExpansionWeights.y, aSeed);
+    float wMonolith = stagger(uExpansionWeights.z, aSeed);
+    float wEclipse = stagger(uExpansionWeights.w, aSeed);
+    float total = wEntity + wVortex + wWord + wSkull + wSeraph + wOrbit + wCrown + wBloom + wMonolith + wEclipse;
+    vec3 formed = (entity * wEntity + vortex * wVortex + word * wWord + skull * wSkull + seraph * wSeraph + orbit * wOrbit
+      + crown * wCrown + bloom * wBloom + monolith * wMonolith + eclipse * wEclipse) / total;
+    vec3 formedNormal = (aNormal * (wEntity + wVortex) + aTextNormal * wWord + aSkullNormal * wSkull + aSeraphNormal * wSeraph + aOrbitNormal * wOrbit
+      + crownNormal * wCrown + bloomNormal * wBloom + monolithNormal * wMonolith + eclipseNormal * wEclipse) / total;
 
     vec4 mvPosition = modelViewMatrix * vec4(formed, 1.0);
     gl_Position = projectionMatrix * mvPosition;
@@ -277,7 +337,8 @@ const vertexShader = /* glsl */`
     gl_PointSize = uPointSize * uPixelRatio * perspective * sparkle * (0.8 + aSeed * 0.48 + uKick * 0.16);
     vNormal = normalize(normalMatrix * formedNormal);
     vSeed = aSeed;
-    vMode = uWeights.y + uWeights.z * 2.0 + uExtraWeights.x * 3.0 + uExtraWeights.y * 4.0 + uExtraWeights.z * 5.0;
+    vMode = uWeights.y + uWeights.z * 2.0 + uExtraWeights.x * 3.0 + uExtraWeights.y * 4.0 + uExtraWeights.z * 5.0
+      + dot(uExpansionWeights, vec4(7.0, 8.0, 9.0, 10.0));
     vLight = 0.72 + uBass * 0.25 + uHigh * 0.24;
   }
 `;
@@ -307,33 +368,54 @@ const fragmentShader = /* glsl */`
   }
 `;
 
-export async function createParticleFigure({ count = 70000, reference = false, onProgress } = {}) {
+export async function createParticleFigure({ count = 70000, reference = false, onProgress, onModeProgress } = {}) {
   const random = seededRandom();
   const robot = await sampleRobot(count, random, onProgress);
-  const text = reference ? robot : await sampleWordmark(count, random, onProgress);
-  const [skull, seraph, orbit] = reference
-    ? [robot, robot, robot]
-    : await Promise.all([
-      sampleTripoModel('skull', count, seededRandom(9101), onProgress),
-      sampleTripoModel('seraph', count, seededRandom(9202), onProgress),
-      sampleTripoModel('orbit', count, seededRandom(9303), onProgress),
-    ]);
   const seeds = new Float32Array(count);
   for (let i = 0; i < count; i += 1) seeds[i] = random();
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(robot.positions, 3));
-  geometry.setAttribute('aText', new THREE.BufferAttribute(text.positions, 3));
-  geometry.setAttribute('aTextNormal', new THREE.BufferAttribute(text.normals, 3));
-  geometry.setAttribute('aSkull', new THREE.BufferAttribute(skull.positions, 3));
-  geometry.setAttribute('aSkullNormal', new THREE.BufferAttribute(skull.normals, 3));
-  geometry.setAttribute('aSeraph', new THREE.BufferAttribute(seraph.positions, 3));
-  geometry.setAttribute('aSeraphNormal', new THREE.BufferAttribute(seraph.normals, 3));
-  geometry.setAttribute('aOrbit', new THREE.BufferAttribute(orbit.positions, 3));
-  geometry.setAttribute('aOrbitNormal', new THREE.BufferAttribute(orbit.normals, 3));
   geometry.setAttribute('aNormal', new THREE.BufferAttribute(robot.normals, 3));
+  const slots = {
+    wordmark: ['aText', 'aTextNormal'],
+    skull: ['aSkull', 'aSkullNormal'],
+    seraph: ['aSeraph', 'aSeraphNormal'],
+    orbit: ['aOrbit', 'aOrbitNormal'],
+  };
+  for (const [positionName, normalName] of Object.values(slots)) {
+    geometry.setAttribute(positionName, new THREE.BufferAttribute(robot.positions, 3));
+    geometry.setAttribute(normalName, new THREE.BufferAttribute(robot.normals, 3));
+  }
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
   geometry.computeBoundingSphere();
   geometry.boundingSphere.radius = 12;
+
+  const loaded = new Set(['entity', 'vortex', 'crown', 'bloom', 'monolith', 'eclipse']);
+  const pending = new Map();
+  const seedsByMode = { skull: 9101, seraph: 9202, orbit: 9303 };
+  function ensureMode(mode) {
+    if (reference || loaded.has(mode)) return Promise.resolve();
+    if (pending.has(mode)) return pending.get(mode);
+    const slot = slots[mode];
+    if (!slot) return Promise.reject(new Error(`未知粒子模式：${mode}`));
+    onModeProgress?.(mode, 0.02, `载入 ${mode.toUpperCase()} 粒子资源`);
+    const promise = (async () => {
+      const progress = (value, label) => onModeProgress?.(mode, value, label);
+      const sampled = mode === 'wordmark'
+        ? await sampleWordmark(count, seededRandom(9001), progress)
+        : await sampleTripoModel(mode, count, seededRandom(seedsByMode[mode]), progress);
+      geometry.setAttribute(slot[0], new THREE.BufferAttribute(sampled.positions, 3));
+      geometry.setAttribute(slot[1], new THREE.BufferAttribute(sampled.normals, 3));
+      loaded.add(mode);
+      pending.delete(mode);
+      onModeProgress?.(mode, 1, `${mode.toUpperCase()} 已就绪`);
+    })().catch(error => {
+      pending.delete(mode);
+      throw error;
+    });
+    pending.set(mode, promise);
+    return promise;
+  }
 
   const uniforms = {
     uTime: { value: 0 },
@@ -345,6 +427,7 @@ export async function createParticleFigure({ count = 70000, reference = false, o
     uPixelRatio: { value: Math.min(devicePixelRatio, 1.75) },
     uWeights: { value: new THREE.Vector3(1, 0, 0) },
     uExtraWeights: { value: new THREE.Vector3(0, 0, 0) },
+    uExpansionWeights: { value: new THREE.Vector4(0, 0, 0, 0) },
     uColorA: { value: new THREE.Color(0x9eb9d1) },
     uColorB: { value: new THREE.Color(0xf1f5f4) },
   };
@@ -363,14 +446,28 @@ export async function createParticleFigure({ count = 70000, reference = false, o
   const target = new THREE.Vector3(1, 0, 0);
   const extraWeights = new THREE.Vector3(0, 0, 0);
   const extraTarget = new THREE.Vector3(0, 0, 0);
+  const expansionWeights = new THREE.Vector4(0, 0, 0, 0);
+  const expansionTarget = new THREE.Vector4(0, 0, 0, 0);
+  let requestedMode = 'entity';
   let rotation = 0;
 
   return {
     points,
     count,
-    setMode(mode) {
+    loadedModes: loaded,
+    async setMode(mode) {
+      requestedMode = mode;
+      await ensureMode(mode);
+      if (requestedMode !== mode) return;
       target.set(mode === 'entity' ? 1 : 0, mode === 'vortex' ? 1 : 0, mode === 'wordmark' ? 1 : 0);
       extraTarget.set(mode === 'skull' ? 1 : 0, mode === 'seraph' ? 1 : 0, mode === 'orbit' ? 1 : 0);
+      expansionTarget.set(mode === 'crown' ? 1 : 0, mode === 'bloom' ? 1 : 0,
+        mode === 'monolith' ? 1 : 0, mode === 'eclipse' ? 1 : 0);
+    },
+    prefetch(mode) {
+      return ensureMode(mode).catch(error => {
+        console.warn(`Unable to prefetch ${mode}`, error);
+      });
     },
     setPalette(mode) {
       if (reference) return;
@@ -381,6 +478,10 @@ export async function createParticleFigure({ count = 70000, reference = false, o
         skull: [0xff8f6b, 0xffe2ba],
         seraph: [0x8ee7ff, 0xfff1c7],
         orbit: [0x63ffc8, 0xc3fff2],
+        crown: [0xd4ae66, 0xffefc2],
+        bloom: [0xe68ba7, 0xffd6e2],
+        monolith: [0x9a9b96, 0xe2ddd2],
+        eclipse: [0xe77450, 0xffd19a],
       };
       const [colorA, colorB] = palettes[mode] || palettes.entity;
       uniforms.uColorA.value.set(colorA);
@@ -390,16 +491,18 @@ export async function createParticleFigure({ count = 70000, reference = false, o
       const smoothing = 1 - Math.exp(-dt * 3.6);
       weights.lerp(target, smoothing);
       extraWeights.lerp(extraTarget, smoothing);
+      expansionWeights.lerp(expansionTarget, smoothing);
       uniforms.uWeights.value.copy(weights);
       uniforms.uExtraWeights.value.copy(extraWeights);
+      uniforms.uExpansionWeights.value.copy(expansionWeights);
       uniforms.uTime.value = time;
       uniforms.uBass.value = audio.bass ?? 0.08;
       uniforms.uHigh.value = audio.high ?? 0.03;
       uniforms.uKick.value = audio.kick ?? 0;
       uniforms.uSnare.value = audio.snare ?? 0;
-      const desiredRotation = (weights.z + extraWeights.y > 0.5
+      const desiredRotation = (weights.z + extraWeights.y + expansionWeights.y + expansionWeights.w > 0.5
         ? 0.34
-        : time * (0.055 + weights.y * 0.12 + extraWeights.z * 0.025))
+        : time * (0.055 + weights.y * 0.12 + extraWeights.z * 0.025 + expansionWeights.z * 0.025))
         + extraWeights.y * 1.23
         + extraWeights.z * (Math.PI / 2 - uniforms.uSnare.value * 0.22);
       rotation += (desiredRotation - rotation) * (1 - Math.exp(-dt * 2.8));

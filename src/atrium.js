@@ -167,6 +167,10 @@ export function createAtrium(scene, renderer, { reference = false } = {}) {
           skull: 0xff8066,
           seraph: 0xa9e7ff,
           orbit: 0x63ffc8,
+          crown: 0xd4ae66,
+          bloom: 0xe68ba7,
+          monolith: 0x9a9b96,
+          eclipse: 0xe77450,
         };
         rim.color.set(rimColors[mode] || rimColors.entity);
       }

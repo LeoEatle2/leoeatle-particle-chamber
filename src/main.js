@@ -48,13 +48,46 @@ const modes = {
     index: '06', title: 'ORBIT', kicker: '06 / GRAVITY ENGINE',
     description: '主体慢速刚性旋转，Snare 驱动短促回摆；远景机械舱体仅保留微弱粒子轮廓。',
   },
+  crown: {
+    index: '07', title: 'CROWN', kicker: '07 / SIGNAL DOMINION',
+    description: '粒子冠座随低频扩张，Kick 拉高尖顶；远景多重王冠门拱构成仪式殿堂。',
+  },
+  bloom: {
+    index: '08', title: 'BLOOM', kicker: '08 / ORGANIC MACHINE',
+    description: '十二瓣机械花随呼吸开合，重拍推动花瓣向外舒展，远景花冠同步微亮。',
+  },
+  monolith: {
+    index: '09', title: 'MONOLITH', kicker: '09 / BRUTAL SIGNAL',
+    description: '七段粒子巨石碑受到低频冲击，远景高耸碑林与悬浮横梁构成粗粝空间。',
+  },
+  eclipse: {
+    index: '10', title: 'ECLIPSE', kicker: '10 / TOTAL FREQUENCY',
+    description: '日蚀粒子冕环随音频涨落，高频扰动日冕，远景同心巨环包围主体。',
+  },
 };
 let world;
 let currentMode = 'entity';
-function setMode(mode) {
+let modeRequest = 0;
+let prefetchTimer;
+const modeOrder = Object.keys(modes);
+const downloadableModes = new Set(['wordmark', 'skull', 'seraph', 'orbit']);
+function schedulePrefetch(mode) {
+  clearTimeout(prefetchTimer);
+  prefetchTimer = setTimeout(() => {
+    const start = modeOrder.indexOf(mode);
+    for (let offset = 1; offset <= modeOrder.length; offset += 1) {
+      const candidate = modeOrder[(start + offset) % modeOrder.length];
+      if (downloadableModes.has(candidate)) {
+        world?.prefetch(candidate);
+        break;
+      }
+    }
+  }, 2200);
+}
+async function setMode(mode) {
   if (!modes[mode]) return;
+  const request = ++modeRequest;
   currentMode = mode;
-  world?.setMode(mode);
   document.body.dataset.mode = mode;
   document.querySelectorAll('.mode-button').forEach(button => {
     const active = button.dataset.mode === mode;
@@ -64,6 +97,20 @@ function setMode(mode) {
   $('#mode-kicker').textContent = modes[mode].kicker;
   $('#mode-title').textContent = modes[mode].title;
   $('#mode-description').textContent = modes[mode].description;
+  const button = document.querySelector(`.mode-button[data-mode="${mode}"]`);
+  if (!world) return;
+  button?.classList.add('loading');
+  button?.setAttribute('aria-busy', 'true');
+  try {
+    await world.setMode(mode);
+    if (request === modeRequest) schedulePrefetch(mode);
+  } catch (error) {
+    console.error(`Unable to load ${mode}`, error);
+    if (request === modeRequest) notify(`${modes[mode].title} 加载失败，请重试`);
+  } finally {
+    button?.classList.remove('loading');
+    button?.removeAttribute('aria-busy');
+  }
 }
 window.__setMode = setMode;
 document.querySelectorAll('.mode-button').forEach(button => {
@@ -128,6 +175,10 @@ addEventListener('keydown', event => {
   if (event.key === '4') setMode('skull');
   if (event.key === '5') setMode('seraph');
   if (event.key === '6') setMode('orbit');
+  if (event.key === '7') setMode('crown');
+  if (event.key === '8') setMode('bloom');
+  if (event.key === '9') setMode('monolith');
+  if (event.key === '0') setMode('eclipse');
   if (event.code === 'Space') {
     event.preventDefault();
     togglePlayback();
@@ -178,6 +229,13 @@ try {
     container: $('#scene'),
     getAudio: () => audio.values,
     onProgress: progress,
+    onModeProgress(mode, value, label) {
+      const button = document.querySelector(`.mode-button[data-mode="${mode}"]`);
+      button?.style.setProperty('--load-progress', value);
+      if (mode === currentMode) {
+        $('#mode-description').textContent = value < 1 ? label : modes[mode].description;
+      }
+    },
   });
   window.__VJ_WORLD__ = world;
   setMode(currentMode);

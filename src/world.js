@@ -10,7 +10,7 @@ import { createStages } from './stage.js';
 
 const idleAudio = { bass: 0.08, high: 0.025, kick: 0, snare: 0 };
 
-export async function createWorld({ container, reference = false, getAudio = () => idleAudio, onProgress }) {
+export async function createWorld({ container, reference = false, getAudio = () => idleAudio, onProgress, onModeProgress }) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.35 : 1.65));
   renderer.setSize(innerWidth, innerHeight);
@@ -40,11 +40,12 @@ export async function createWorld({ container, reference = false, getAudio = () 
   const atrium = createAtrium(scene, renderer, { reference });
   const atmosphere = createAtmosphere(scene);
   const stage = reference ? null : createStages(scene);
-  onProgress?.(0.05, '构筑混凝土中庭与固定场景');
+  onProgress?.(0.05, reference ? '构筑混凝土中庭与固定场景' : '构筑开放粒子空间');
   const figure = await createParticleFigure({
     count: innerWidth < 700 ? 52000 : 72000,
     reference,
     onProgress,
+    onModeProgress,
   });
   if (reference) figure.points.position.x = -1.35;
   scene.add(figure.points);
@@ -56,6 +57,7 @@ export async function createWorld({ container, reference = false, getAudio = () 
   composer.addPass(new OutputPass());
 
   let mode = 'entity';
+  let requestedMode = 'entity';
   let elapsed = 0;
   let paused = false;
   let lastTime = performance.now();
@@ -120,12 +122,15 @@ export async function createWorld({ container, reference = false, getAudio = () 
   };
 
   return {
-    setMode(nextMode) {
-      mode = nextMode;
-      figure.setMode(nextMode);
-      figure.setPalette(nextMode);
+    async setMode(nextMode) {
+      requestedMode = nextMode;
       stage?.setMode(nextMode);
+      await figure.setMode(nextMode);
+      if (requestedMode !== nextMode) return;
+      mode = nextMode;
+      figure.setPalette(nextMode);
     },
+    prefetch: nextMode => figure.prefetch(nextMode),
     getMetrics: () => window.__VJ_METRICS__,
     renderer,
     scene,

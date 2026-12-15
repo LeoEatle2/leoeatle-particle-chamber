@@ -10,6 +10,10 @@ const configs = {
   skull: { accent: 0xb39382, height: 9.2, width: 27.0, depth: -7.5, seed: 404 },
   seraph: { accent: 0x9bbbc4, height: 9.2, width: 28.0, depth: -7.7, seed: 505 },
   orbit: { accent: 0x83b6a3, height: 9.2, width: 27.0, depth: -7.5, seed: 606 },
+  crown: { accent: 0xb9a071, height: 9.4, width: 28.0, depth: -7.8, seed: 707 },
+  bloom: { accent: 0xb58a9b, height: 9.3, width: 27.0, depth: -7.7, seed: 808 },
+  monolith: { accent: 0x999b98, height: 9.5, width: 27.0, depth: -7.6, seed: 909 },
+  eclipse: { accent: 0xb9856e, height: 9.4, width: 28.0, depth: -7.9, seed: 1010 },
 };
 
 const vertexShader = /* glsl */`
@@ -176,6 +180,65 @@ function createArchitecture(mode) {
     box(0.16, 7.0, 0.2, 6.2, 3.5, -1.0);
     box(12.6, 0.14, 0.2, 0, 7.1, -1.0);
     circle(6.4, new THREE.Vector3(0, 0.08, -0.4), new THREE.Euler(Math.PI / 2, 0, 0));
+  } else if (mode === 'crown') {
+    for (let layer = 0; layer < 3; layer += 1) {
+      const radius = 3.3 + layer * 1.05;
+      const z = -layer * 0.8;
+      arch(radius, 1.5 + layer * 0.2, z);
+      for (const side of [-1, 1]) {
+        box(0.22, 3.0 + layer * 0.35, 0.3, side * radius, 1.5, z);
+        add(new THREE.Vector3(side * radius, 3.0, z), new THREE.Vector3(side * (radius + 0.65), 4.4 + layer * 0.35, z));
+      }
+    }
+    for (const x of [-6.7, -3.35, 0, 3.35, 6.7]) {
+      box(0.16, 6.2 - Math.abs(x) * 0.28, 0.2, x, 3.1, -2.2);
+      add(new THREE.Vector3(x - 0.5, 5.75 - Math.abs(x) * 0.2, -2.2), new THREE.Vector3(x, 7.0 - Math.abs(x) * 0.22, -2.2));
+      add(new THREE.Vector3(x + 0.5, 5.75 - Math.abs(x) * 0.2, -2.2), new THREE.Vector3(x, 7.0 - Math.abs(x) * 0.22, -2.2));
+    }
+    circle(5.9, new THREE.Vector3(0, 0.08, -0.5), new THREE.Euler(Math.PI / 2, 0, 0));
+  } else if (mode === 'bloom') {
+    const center = new THREE.Vector3(0, 3.7, -0.8);
+    for (let petal = 0; petal < 10; petal += 1) {
+      const angle = (petal / 10) * Math.PI * 2;
+      const transform = (x, y, z) => new THREE.Vector3(
+        x * Math.cos(angle) - y * Math.sin(angle),
+        x * Math.sin(angle) + y * Math.cos(angle),
+        z,
+      ).add(center);
+      for (const side of [-1, 1]) {
+        const curve = new THREE.QuadraticBezierCurve3(
+          transform(0.8, 0, 0),
+          transform(3.4, side * 2.0, -0.45),
+          transform(6.1, 0, -1.0),
+        );
+        path(curve.getPoints(48));
+        addVolume(new THREE.TubeGeometry(curve, 48, 0.05, 6, false));
+      }
+    }
+    circle(2.2, center);
+    circle(4.7, new THREE.Vector3(0, 3.7, -1.25));
+  } else if (mode === 'monolith') {
+    for (let layer = 0; layer < 2; layer += 1) {
+      const z = -layer * 1.6;
+      for (const x of [-6.4, -4.1, 4.1, 6.4]) {
+        const height = 5.8 + (Math.abs(x) - 4) * 0.65 + layer * 0.5;
+        box(0.46, height, 0.62, x, height / 2, z);
+        box(0.9, 0.22, 0.8, x, height + 0.2, z);
+      }
+      box(13.4, 0.28, 0.5, 0, 7.35 + layer * 0.45, z);
+    }
+    for (const y of [1.0, 3.8, 6.6]) box(4.0, 0.14, 0.24, 0, y, -2.6);
+    circle(6.1, new THREE.Vector3(0, 0.08, -0.5), new THREE.Euler(Math.PI / 2, 0, 0));
+  } else if (mode === 'eclipse') {
+    for (let layer = 0; layer < 4; layer += 1) {
+      circle(3.1 + layer * 0.72, new THREE.Vector3(0, 3.75, -layer * 0.65),
+        new THREE.Euler(0.03 * layer, 0.04 * (layer - 1), 0));
+    }
+    for (const side of [-1, 1]) {
+      box(0.18, 6.8, 0.24, side * 6.2, 3.4, -1.5);
+      add(new THREE.Vector3(side * 6.2, 6.8, -1.5), new THREE.Vector3(side * 5.2, 7.65, -1.8));
+    }
+    circle(6.4, new THREE.Vector3(0, 0.08, -0.5), new THREE.Euler(Math.PI / 2, 0, 0));
   }
   return { segments, volumes };
 }

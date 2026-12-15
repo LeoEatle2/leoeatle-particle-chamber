@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0d1013">
-  <meta name="description" content="LEOEATLE 音频驱动粒子舱：机器人、漩涡、粒子字、机械骷髅、翼装神像与轨道反应堆六种实时 VJ 模式。">
+  <meta name="description" content="LEOEATLE 音频驱动粒子舱：十种实时 VJ 模式，按需加载模型，包含机器人、粒子字、机械神像、冠座、机械花、巨石碑与日蚀。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d1013'/%3E%3Ctext x='5' y='22' fill='%23ecf0f1' font-size='15'%3ELE%3C/text%3E%3C/svg%3E">
   <title>LEOEATLE — Particle Chamber</title>
   <link rel="stylesheet" href="./src/style.css">
@@ -48,6 +48,18 @@
       <button class="mode-button" data-mode="orbit" aria-pressed="false">
         <span class="mode-number">06</span><span>ORBIT</span><i></i>
       </button>
+      <button class="mode-button" data-mode="crown" aria-pressed="false">
+        <span class="mode-number">07</span><span>CROWN</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="bloom" aria-pressed="false">
+        <span class="mode-number">08</span><span>BLOOM</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="monolith" aria-pressed="false">
+        <span class="mode-number">09</span><span>MONOLITH</span><i></i>
+      </button>
+      <button class="mode-button" data-mode="eclipse" aria-pressed="false">
+        <span class="mode-number">10</span><span>ECLIPSE</span><i></i>
+      </button>
     </nav>
 
     <section class="mode-caption" aria-live="polite">
@@ -89,7 +101,7 @@
     <div class="loading-core"><span class="loading-logo">LE</span><i></i></div>
     <p>ASSEMBLING PARTICLE FIELD</p>
     <div class="loading-track"><span id="loading-bar"></span></div>
-    <div class="loading-meta"><span id="loading-label">构筑混凝土中庭</span><span id="loading-percent">05%</span></div>
+    <div class="loading-meta"><span id="loading-label">构筑开放粒子空间</span><span id="loading-percent">05%</span></div>
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="./src/main.js"></script>

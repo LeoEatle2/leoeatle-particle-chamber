@@ -42,13 +42,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 1px solid 
 .scene-heading h1 { margin: 0; color: rgba(226, 234, 237, 0.86); font-size: clamp(40px, 4.9vw, 76px); font-weight: 300; line-height: 0.91; letter-spacing: -0.065em; }
 .scene-intro { margin: 24px 0 0; color: #929b9f; font-size: 11px; font-weight: 300; line-height: 1.9; letter-spacing: 0.12em; }
 
-.mode-switch { position: absolute; right: 3.2vw; top: 33vh; width: 174px; display: flex; flex-direction: column; }
-.mode-button { position: relative; display: grid; grid-template-columns: 30px 1fr 16px; align-items: center; height: 49px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: #7f898e; cursor: pointer; text-align: left; font: 400 10px/1 var(--mono); letter-spacing: 0.12em; transition: color 180ms ease; }
+.mode-switch { position: absolute; right: 3.2vw; top: 25vh; width: 174px; display: flex; flex-direction: column; }
+.mode-button { position: relative; display: grid; grid-template-columns: 30px 1fr 16px; align-items: center; height: 42px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: #7f898e; cursor: pointer; text-align: left; font: 400 10px/1 var(--mono); letter-spacing: 0.12em; transition: color 180ms ease; }
 .mode-button:first-child { border-top: 1px solid var(--line); }
 .mode-button:hover, .mode-button.active { color: #edf3f5; }
 .mode-number { color: #68757a; font-size: 8px; }
 .mode-button i { width: 12px; height: 1px; background: currentColor; opacity: 0; transform: scaleX(0.4); transition: opacity 180ms, transform 180ms; }
 .mode-button.active i { opacity: 1; transform: scaleX(1); }
+.mode-button.loading i { opacity: 1; transform: scaleX(var(--load-progress, 0.1)); transform-origin: left; }
+.mode-button:focus-visible { outline: 1px solid #dce8ed; outline-offset: 3px; }
 .mode-caption { position: absolute; left: 3.2vw; bottom: 148px; max-width: 300px; pointer-events: none; }
 .mode-caption p { margin: 0; }
 #mode-kicker { color: #829096; font: 300 8px/1 var(--mono); letter-spacing: 0.17em; }
